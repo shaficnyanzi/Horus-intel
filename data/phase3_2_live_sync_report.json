@@ -1,0 +1,334 @@
+{
+  "pre_sync_sha256": "bec73cf9c3c093c8fdbe02915d6fa46e5458b46fed7b1085a23a7706204fb1f9",
+  "post_sync_sha256": "23523ffd87b9f85d3a690d091ba65a6343af916a3687ff04bc40426fb5a41c1f",
+  "integrity_check": [
+    [
+      "ok"
+    ]
+  ],
+  "foreign_key_violations": 0,
+  "schema_migrations": [
+    [
+      1,
+      "v1_phase1_foundation_and_provenance",
+      "2026-11-07T01:57:14Z"
+    ],
+    [
+      2,
+      "v2_phase1_1_targeted_remediation",
+      "2026-11-07T02:26:34Z"
+    ],
+    [
+      3,
+      "v3_phase2b1_critical_integrity_remediation",
+      "2026-11-07T03:16:48Z"
+    ],
+    [
+      4,
+      "v4_phase2b3_cve_and_vocabulary_validation",
+      "2026-11-07T14:06:09Z"
+    ],
+    [
+      5,
+      "v5_phase3_1_2_http_cache_semantics",
+      "2026-11-07T17:00:20Z"
+    ]
+  ],
+  "table_counts": {
+    "pre": {
+      "articles": 78,
+      "cves": 70,
+      "entities": 220,
+      "entity_aliases": 387,
+      "entity_observations": 226,
+      "http_cache": 0,
+      "indicators": 9,
+      "observation_history": 226,
+      "relationship_evidence": 265,
+      "relationships": 264,
+      "schema_migrations": 5,
+      "sources": 24,
+      "sync_runs": 8
+    },
+    "post_cycle_1": {
+      "articles": 78,
+      "cves": 70,
+      "entities": 220,
+      "entity_aliases": 387,
+      "entity_observations": 226,
+      "http_cache": 3,
+      "indicators": 9,
+      "observation_history": 226,
+      "relationship_evidence": 265,
+      "relationships": 264,
+      "schema_migrations": 5,
+      "sources": 24,
+      "sync_runs": 9
+    },
+    "post_cycle_2": {
+      "articles": 78,
+      "cves": 70,
+      "entities": 220,
+      "entity_aliases": 387,
+      "entity_observations": 226,
+      "http_cache": 3,
+      "indicators": 9,
+      "observation_history": 226,
+      "relationship_evidence": 265,
+      "relationships": 264,
+      "schema_migrations": 5,
+      "sources": 24,
+      "sync_runs": 10
+    },
+    "deltas_cycle_1": {
+      "articles": 0,
+      "cves": 0,
+      "entities": 0,
+      "entity_aliases": 0,
+      "entity_observations": 0,
+      "http_cache": 3,
+      "indicators": 0,
+      "observation_history": 0,
+      "relationship_evidence": 0,
+      "relationships": 0,
+      "schema_migrations": 0,
+      "sources": 0,
+      "sync_runs": 1
+    },
+    "deltas_cycle_2": {
+      "articles": 0,
+      "cves": 0,
+      "entities": 0,
+      "entity_aliases": 0,
+      "entity_observations": 0,
+      "http_cache": 0,
+      "indicators": 0,
+      "observation_history": 0,
+      "relationship_evidence": 0,
+      "relationships": 0,
+      "schema_migrations": 0,
+      "sources": 0,
+      "sync_runs": 1
+    }
+  },
+  "dns_telemetry": [
+    {
+      "timestamp": "2026-11-07T17:27:23Z",
+      "hostname": "www.cisa.gov",
+      "resolved_ips": [
+        "104.83.69.219"
+      ],
+      "ip_count": 1,
+      "is_safe": true,
+      "pinned_ip": "104.83.69.219",
+      "validation_result": "SAFE_PUBLIC_DESTINATION",
+      "duration_ms": 26.05
+    },
+    {
+      "timestamp": "2026-11-07T17:27:24Z",
+      "hostname": "securitylabs.datadoghq.com",
+      "resolved_ips": [
+        "18.67.250.90",
+        "18.67.250.76",
+        "18.67.250.31",
+        "18.67.250.50"
+      ],
+      "ip_count": 4,
+      "is_safe": true,
+      "pinned_ip": "18.67.250.90",
+      "validation_result": "SAFE_PUBLIC_DESTINATION",
+      "duration_ms": 35.86
+    },
+    {
+      "timestamp": "2026-11-07T17:27:24Z",
+      "hostname": "unit42.paloaltonetworks.com",
+      "resolved_ips": [
+        "104.83.64.52"
+      ],
+      "ip_count": 1,
+      "is_safe": true,
+      "pinned_ip": "104.83.64.52",
+      "validation_result": "SAFE_PUBLIC_DESTINATION",
+      "duration_ms": 20.3
+    }
+  ],
+  "cycle_1": {
+    "cisa_kev": {
+      "source_id": "cisa-kev",
+      "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "status": "SUCCESS",
+      "http_status": 200,
+      "duration_seconds": 0.329,
+      "from_cache": false,
+      "is_304": false,
+      "etag": "\"1bf59d-65fa0d8194dd8\"",
+      "last_modified": "Fri, 06 Nov 2026 19:44:45 GMT",
+      "retries": 0,
+      "is_deferred": false,
+      "records_received": 1769,
+      "records_accepted": 54,
+      "records_new": 0,
+      "records_unchanged": 54,
+      "records_rejected_cloud_filter": 146,
+      "error": null
+    },
+    "datadog_rss": {
+      "source_id": "datadog-rss",
+      "url": "https://securitylabs.datadoghq.com/rss/feed.xml",
+      "status": "SUCCESS",
+      "http_status": 200,
+      "duration_seconds": 0.094,
+      "from_cache": false,
+      "is_304": false,
+      "etag": "W/\"e48f445d892979c2829032db3caafaf5\"",
+      "last_modified": "Sat, 07 Nov 2026 06:06:13 GMT",
+      "retries": 0,
+      "is_deferred": false,
+      "records_received": 30,
+      "records_accepted": 30,
+      "records_new": 0,
+      "records_unchanged": 30,
+      "records_rejected_no_link": 0,
+      "error": null
+    },
+    "unit42_rss": {
+      "source_id": "unit42-rss",
+      "url": "https://unit42.paloaltonetworks.com/feed/",
+      "status": "SUCCESS",
+      "http_status": 200,
+      "duration_seconds": 0.079,
+      "from_cache": false,
+      "is_304": false,
+      "etag": "\"963c173fe2d3e4725ca0b6f5ff54a519-gzip\"",
+      "last_modified": "Fri, 06 Nov 2026 21:15:09 GMT",
+      "retries": 0,
+      "is_deferred": false,
+      "records_received": 15,
+      "records_accepted": 15,
+      "records_new": 0,
+      "records_unchanged": 15,
+      "records_rejected_no_link": 0,
+      "error": null
+    }
+  },
+  "cycle_2_local_cache": {
+    "cisa_kev": {
+      "source_id": "cisa-kev",
+      "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "status": "CACHE_HIT",
+      "http_status": 200,
+      "duration_seconds": 0.001,
+      "from_cache": true,
+      "is_304": false,
+      "etag": "\"1bf59d-65fa0d8194dd8\"",
+      "last_modified": "Fri, 06 Nov 2026 19:44:45 GMT",
+      "retries": 0,
+      "is_deferred": false,
+      "records_received": 1769,
+      "records_accepted": 54,
+      "records_new": 0,
+      "records_unchanged": 54,
+      "records_rejected_cloud_filter": 146,
+      "error": null
+    },
+    "datadog_rss": {
+      "source_id": "datadog-rss",
+      "url": "https://securitylabs.datadoghq.com/rss/feed.xml",
+      "status": "CACHE_HIT",
+      "http_status": 200,
+      "duration_seconds": 0.0,
+      "from_cache": true,
+      "is_304": false,
+      "etag": "W/\"e48f445d892979c2829032db3caafaf5\"",
+      "last_modified": "Sat, 07 Nov 2026 06:06:13 GMT",
+      "retries": 0,
+      "is_deferred": false,
+      "records_received": 30,
+      "records_accepted": 30,
+      "records_new": 0,
+      "records_unchanged": 30,
+      "records_rejected_no_link": 0,
+      "error": null
+    },
+    "unit42_rss": {
+      "source_id": "unit42-rss",
+      "url": "https://unit42.paloaltonetworks.com/feed/",
+      "status": "CACHE_HIT",
+      "http_status": 200,
+      "duration_seconds": 0.0,
+      "from_cache": true,
+      "is_304": false,
+      "etag": "\"963c173fe2d3e4725ca0b6f5ff54a519-gzip\"",
+      "last_modified": "Fri, 06 Nov 2026 21:15:09 GMT",
+      "retries": 0,
+      "is_deferred": false,
+      "records_received": 15,
+      "records_accepted": 15,
+      "records_new": 0,
+      "records_unchanged": 15,
+      "records_rejected_no_link": 0,
+      "error": null
+    }
+  },
+  "cycle_2_conditional_upstream": {
+    "cisa_kev": {
+      "source_id": "cisa-kev",
+      "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "status": "CACHE_REUSE_304",
+      "http_status": 304,
+      "duration_seconds": 0.067,
+      "from_cache": true,
+      "is_304": true,
+      "etag": "\"1bf59d-65fa0d8194dd8\"",
+      "last_modified": "Fri, 06 Nov 2026 19:44:45 GMT",
+      "retries": 0,
+      "is_deferred": false,
+      "records_received": 0,
+      "records_accepted": 0,
+      "records_new": 0,
+      "records_unchanged": 0,
+      "records_rejected_cloud_filter": 0,
+      "error": null
+    },
+    "datadog_rss": {
+      "source_id": "datadog-rss",
+      "url": "https://securitylabs.datadoghq.com/rss/feed.xml",
+      "status": "CACHE_REUSE_304",
+      "http_status": 304,
+      "duration_seconds": 0.016,
+      "from_cache": true,
+      "is_304": true,
+      "etag": "W/\"e48f445d892979c2829032db3caafaf5\"",
+      "last_modified": "Sat, 07 Nov 2026 06:06:13 GMT",
+      "retries": 0,
+      "is_deferred": false,
+      "records_received": 0,
+      "records_accepted": 0,
+      "records_new": 0,
+      "records_unchanged": 0,
+      "records_rejected_no_link": 0,
+      "error": null
+    },
+    "unit42_rss": {
+      "source_id": "unit42-rss",
+      "url": "https://unit42.paloaltonetworks.com/feed/",
+      "status": "CACHE_REUSE_304",
+      "http_status": 304,
+      "duration_seconds": 0.019,
+      "from_cache": true,
+      "is_304": true,
+      "etag": "\"963c173fe2d3e4725ca0b6f5ff54a519-gzip\"",
+      "last_modified": "Fri, 06 Nov 2026 21:15:09 GMT",
+      "retries": 0,
+      "is_deferred": false,
+      "records_received": 0,
+      "records_accepted": 0,
+      "records_new": 0,
+      "records_unchanged": 0,
+      "records_rejected_no_link": 0,
+      "error": null
+    }
+  },
+  "cache_rows_count": 3,
+  "credential_leakage_detected": true
+}

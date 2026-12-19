@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Horus-Intel Interactive Workspace__TITLE_TARGET__</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #111827;
+    --panel2: #161f31;
+    --border: #243047;
+    --text: #e5e7eb;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --aws: #f59e0b;
+    --azure: #3b82f6;
+    --gcp: #10b981;
+    --actor: #ef4444;
+    --malware: #a855f7;
+    --vuln: #f97316;
+    --ind: #06b6d4;
+    --tech: #14b8a6;
+    --ok: #22c55e;
+    --warn: #eab308;
+    --bad: #ef4444;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: 0.3px; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #1e293b; border: 1px solid var(--border); color: var(--accent); }
+  .badge.readonly { color: #fbbf24; border-color: #78350f; background: #451a03; }
+  .badge.writable { color: #34d399; border-color: #065f46; background: #022c22; }
+  .search-wrap { display: flex; gap: 8px; flex: 1; max-width: 560px; align-items: center; }
+  .search-box { position: relative; flex: 1; display: flex; }
+  .search-dropdown {
+    position: absolute; top: 100%; left: 0; right: 0; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 6px; margin-top: 4px;
+    max-height: 280px; overflow-y: auto; z-index: 40; display: none;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  }
+  .search-hit {
+    padding: 7px 10px; border-bottom: 1px solid var(--border); cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px;
+  }
+  .search-hit:last-child { border-bottom: none; }
+  .search-hit:hover { background: var(--panel2); }
+  input, select, textarea {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; font-size: 13px;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  button {
+    background: #1e293b; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 11px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  button:hover { border-color: var(--accent); color: #fff; }
+  button.primary { background: #0284c7; border-color: #0ea5e9; color: #fff; }
+  button.primary:hover { background: #0369a1; }
+  .main-grid { flex: 1; display: grid; grid-template-columns: 270px 1fr 440px; min-height: 0; }
+  aside {
+    background: var(--panel); border-right: 1px solid var(--border);
+    padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 11px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--panel2); cursor: pointer; user-select: none; color: var(--muted);
+  }
+  .chip.active { color: #fff; border-color: var(--accent); background: rgba(56, 189, 248, 0.16); }
+  .entity-list { display: flex; flex-direction: column; gap: 4px; max-height: 240px; overflow-y: auto; }
+  .ent-item {
+    padding: 6px 8px; border-radius: 6px; background: var(--panel2); border: 1px solid transparent;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+  }
+  .ent-item:hover, .ent-item.selected { border-color: var(--accent); background: #1e293b; }
+  .ent-type { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .canvas-area { position: relative; background: radial-gradient(circle at 50% 50%, #111827 0%, #090d14 100%); overflow: hidden; }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .canvas-toolbar {
+    position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; background: rgba(17,24,39,0.88);
+    padding: 6px; border-radius: 8px; border: 1px solid var(--border); backdrop-filter: blur(6px);
+  }
+  .legend {
+    position: absolute; bottom: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 10px;
+    background: rgba(17,24,39,0.88); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+    font-size: 11px; color: var(--muted);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+  .right-pane {
+    background: var(--panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--panel2); }
+  .tab {
+    flex: 1; text-align: center; padding: 10px 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+  .tab-body { flex: 1; overflow-y: auto; padding: 14px; font-size: 13px; line-height: 1.5; }
+  .card {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .card h4 { margin: 0 0 6px 0; font-size: 13px; color: #fff; }
+  .kv { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); }
+  .kv span:first-child { color: var(--muted); }
+  .meter { height: 6px; background: #0b0f17; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .meter > div { height: 100%; background: var(--accent); }
+  pre {
+    background: #070a10; border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+    overflow-x: auto; font-size: 11.5px; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
+  }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; margin-right: 4px; }
+  .tier-CONFIRMED { background: #064e3b; color: #34d399; }
+  .tier-REPORTED { background: #1e3a8a; color: #60a5fa; }
+  .tier-ASSESSED { background: #713f12; color: #facc15; }
+  .tier-INFERRED { background: #4c1d95; color: #c084fc; }
+  .tier-UNVERIFIED { background: #7f1d1d; color: #fca5a5; }
+  .scrubber { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+    align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    width: 620px; max-width: 92vw; padding: 16px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>HORUS-INTEL</span>
+    <span class="badge" id="modeBadge">WORKSPACE</span>
+    <span class="badge" id="statsBadge">0 nodes • 0 edges</span>
+  </div>
+  <div class="search-wrap">
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Search Actor, CVE, IP, ARN, Entra App, GCP SA..." style="width:100%;" autocomplete="off" />
+      <div class="search-dropdown" id="searchResults"></div>
+    </div>
+    <button class="primary" id="btnInvestigate">Investigate</button>
+    <button id="btnAuthModal" title="Configure API Bearer Token">Auth</button>
+    <button id="btnIngestModal" style="display:none;">+ Ingest JSON</button>
+  </div>
+</header>
+
+<div class="main-grid">
+  <aside>
+    <div>
+      <div class="panel-title">Temporal Time-Scrubber (As-Of)</div>
+      <div class="scrubber">
+        <input id="timeSlider" type="range" min="0" max="100" value="100" style="width:100%; padding:0;" />
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:4px;">
+          <span id="asOfLabel" style="font-size:11px; color:var(--accent);">LIVE (All Active)</span>
+          <button id="btnResetTime" style="padding:2px 6px; font-size:10px;">Live</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">Intelligence Domains</div>
+      <div class="chip-row" id="domainFilters">
+        <span class="chip active" data-domain="cve">CVE</span>
+        <span class="chip active" data-domain="cloud">Cloud</span>
+        <span class="chip active" data-domain="email">Email</span>
+        <span class="chip active" data-domain="phishing">Phishing</span>
+        <span class="chip active" data-domain="network">Network</span>
+        <span class="chip active" data-domain="ai">AI</span>
+        <span class="chip active" data-domain="supply-chain">Supply Chain</span>
+        <span class="chip active" data-domain="unclassified">Unclassified</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">Cloud &amp; CTI Scope Filters</div>
+      <div class="chip-row" id="providerFilters">
+        <span class="chip active" data-prov="stix">STIX CTI</span>
+        <span class="chip active" data-prov="aws">AWS</span>
+        <span class="chip active" data-prov="azure">Azure / Entra</span>
+        <span class="chip active" data-prov="gcp">GCP</span>
+        <span class="chip active" data-prov="kubernetes">Kubernetes</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">Epistemic Tiers</div>
+      <div class="chip-row" id="tierFilters">
+        <span class="chip active" data-tier="CONFIRMED">CONFIRMED</span>
+        <span class="chip active" data-tier="REPORTED">REPORTED</span>
+        <span class="chip active" data-tier="ASSESSED">ASSESSED</span>
+        <span class="chip active" data-tier="INFERRED">INFERRED</span>
+        <span class="chip active" data-tier="UNVERIFIED">UNVERIFIED</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">Graph Entities (<span id="entCount">0</span>)</div>
+      <div class="entity-list" id="entityList"></div>
+    </div>
+  </aside>
+
+  <div class="canvas-area">
+    <canvas id="graphCanvas"></canvas>
+    <div class="canvas-toolbar">
+      <button id="btnZoomIn">+</button>
+      <button id="btnZoomOut">-</button>
+      <button id="btnResetView">Fit</button>
+      <button id="btnTogglePhysics">Pause Layout</button>
+      <button id="btnExportPng">Save PNG</button>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--actor)"></i>Threat Actor</span>
+      <span><i class="dot" style="background:var(--malware)"></i>Malware/Tool</span>
+      <span><i class="dot" style="background:var(--vuln)"></i>CVE</span>
+      <span><i class="dot" style="background:var(--ind)"></i>Indicator</span>
+      <span><i class="dot" style="background:var(--aws)"></i>AWS</span>
+      <span><i class="dot" style="background:var(--azure)"></i>Entra/Azure</span>
+      <span><i class="dot" style="background:var(--gcp)"></i>GCP</span>
+    </div>
+  </div>
+
+  <div class="right-pane">
+    <div class="tabs">
+      <div class="tab active" data-tab="inspector">Inspector</div>
+      <div class="tab" data-tab="dossier">15-Sec Dossier</div>
+      <div class="tab" data-tab="paths">Attack Paths</div>
+      <div class="tab" data-tab="detections">Detections</div>
+      <div class="tab" data-tab="cases">Cases</div>
+    </div>
+    <div class="tab-body" id="tabBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="ingestModal">
+  <div class="modal">
+    <h3 style="margin-top:0;">Universal Telemetry &amp; STIX 2.1 Ingestor</h3>
+    <p style="font-size:12px; color:var(--muted);">Paste STIX 2.1 Bundle, AWS IAM/CloudTrail JSON, Microsoft Entra OAuth/Audit/SignIn logs, or GCP IAM policy bindings.</p>
+    <input id="ingestScope" type="text" placeholder="Optional scope (e.g. role ARN or projects/my-project)" style="width:100%; margin-bottom:8px;" />
+    <textarea id="ingestTextarea" rows="10" style="width:100%; font-family:monospace;" placeholder='{"type": "bundle", "objects": [...]}'></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <button id="btnCloseIngest">Cancel</button>
+      <button class="primary" id="btnSubmitIngest">Ingest into Graph</button>
+    </div>
+    <div id="ingestStatus" style="margin-top:8px; font-size:12px;"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="authModal">
+  <div class="modal" style="width:460px;">
+    <h3 style="margin-top:0;">Workspace API Authentication</h3>
+    <p style="font-size:12px; color:var(--muted);">Enter your Horus-Intel API Bearer Token (`HORUS_API_TOKEN`) for this browser session (`sessionStorage`).</p>
+    <input id="authTokenInput" type="password" placeholder="Bearer API token" style="width:100%; margin-bottom:8px;" />
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <button id="btnClearAuth">Clear</button>
+      <button id="btnCloseAuth">Cancel</button>
+      <button class="primary" id="btnSaveAuth">Save Token</button>
+    </div>
+    <div id="authStatus" style="margin-top:8px; font-size:12px;"></div>
+  </div>
+</div>
+
+<script__CSP_NONCE__>
+const BOOTSTRAP = __BOOTSTRAP_JSON__;
+
+const ALL_DOMAINS = ["cve", "cloud", "email", "phishing", "network", "ai", "supply-chain", "unclassified"];
+const INITIAL_DOMAINS = (BOOTSTRAP.graph && Array.isArray(BOOTSTRAP.graph.domains) && BOOTSTRAP.graph.domains.length > 0)
+  ? BOOTSTRAP.graph.domains
+  : ALL_DOMAINS;
+
+const STATE = {
+  graph: BOOTSTRAP.graph || {nodes: [], edges: []},
+  assessment: BOOTSTRAP.assessment || null,
+  detections: BOOTSTRAP.detections || null,
+  live: Boolean(BOOTSTRAP.live_server),
+  writable: Boolean(BOOTSTRAP.writable),
+  csrfToken: String(BOOTSTRAP.csrf_token || ""),
+  authRequired: Boolean(BOOTSTRAP.auth_required),
+  selectedNode: null,
+  selectedEdge: null,
+  activeTab: "inspector",
+  cases: [],
+  activeCase: null,
+  pendingPinEntity: "",
+  providers: new Set(["stix", "aws", "azure", "gcp", "kubernetes"]),
+  domains: new Set(INITIAL_DOMAINS),
+  tiers: new Set(["CONFIRMED", "REPORTED", "ASSESSED", "INFERRED", "UNVERIFIED"]),
+  asOf: (BOOTSTRAP.graph && BOOTSTRAP.graph.as_of) || null,
+  physics: true,
+  camX: 0, camY: 0, zoom: 1,
+  simNodes: [], simMap: {}
+};
+
+const COLORS = {
+  "threat-actor": "#ef4444",
+  "malware": "#a855f7",
+  "tool": "#c084fc",
+  "vulnerability": "#f97316",
+  "indicator": "#06b6d4",
+  "attack-pattern": "#14b8a6",
+  "campaign": "#eab308",
+  "infrastructure": "#64748b",
+  "identity": "#94a3b8",
+  "cloud-aws": "#f59e0b",
+  "cloud-azure": "#3b82f6",
+  "cloud-gcp": "#10b981",
+  "cloud-kubernetes": "#8b5cf6",
+  "cloud-stix": "#38bdf8"
+};
+
+function nodeColor(n) {
+  if (n.entity_type && n.entity_type.startsWith("cloud-")) {
+    return COLORS["cloud-" + (n.provider || "stix")] || "#38bdf8";
+  }
+  return COLORS[n.entity_type] || "#94a3b8";
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function apiHeaders(extra) {
+  const hdrs = Object.assign({}, extra || {});
+  if (STATE.csrfToken) hdrs["X-Horus-CSRF"] = STATE.csrfToken;
+  try {
+    const tok = window.sessionStorage ? window.sessionStorage.getItem("horus_api_token") : "";
+    if (tok) hdrs["Authorization"] = "Bearer " + tok;
+  } catch (_) {}
+  return hdrs;
+}
+
+async function apiFetch(url, opts) {
+  const options = Object.assign({}, opts || {});
+  options.headers = apiHeaders(options.headers);
+  const resp = await fetch(url, options);
+  if (resp.status === 401) {
+    const am = document.getElementById("authModal");
+    const st = document.getElementById("authStatus");
+    if (st) { st.style.color = "var(--warn)"; st.textContent = "Authentication required (401 Unauthorized). Enter API Bearer token."; }
+    if (am) am.style.display = "flex";
+  }
+  return resp;
+}
+
+function initHeader() {
+  const mb = document.getElementById("modeBadge");
+  if (!STATE.live) {
+    mb.textContent = "OFFLINE DOSSIER";
+  } else if (STATE.writable) {
+    mb.textContent = "LIVE + ENRICH ENABLED";
+    mb.classList.add("writable");
+    document.getElementById("btnIngestModal").style.display = "inline-block";
+  } else {
+    mb.textContent = "LIVE READ-ONLY";
+    mb.classList.add("readonly");
+  }
+  if (STATE.assessment && STATE.assessment["2_entity_profile"]) {
+    document.getElementById("searchInput").value = STATE.assessment["2_entity_profile"].canonical_name || "";
+  }
+  document.querySelectorAll("#domainFilters .chip").forEach(c => {
+    c.classList.toggle("active", STATE.domains.has(c.dataset.domain));
+  });
+}
+
+function initSimulation() {
+  const canvas = document.getElementById("graphCanvas");
+  const w = canvas.clientWidth || 800, h = canvas.clientHeight || 600;
+  const old = STATE.simMap;
+  STATE.simNodes = (STATE.graph.nodes || []).map((n, idx) => {
+    const prev = old[n.id];
+    const angle = (idx / Math.max(1, STATE.graph.nodes.length)) * Math.PI * 2;
+    const rad = n.is_center ? 0 : 120 + (idx % 4) * 55;
+    return {
+      ...n,
+      x: prev ? prev.x : (w / 2 + Math.cos(angle) * rad),
+      y: prev ? prev.y : (h / 2 + Math.sin(angle) * rad),
+      vx: 0, vy: 0
+    };
+  });
+  STATE.simMap = {};
+  STATE.simNodes.forEach(n => STATE.simMap[n.id] = n);
+  if (STATE.graph.center_id && STATE.simMap[STATE.graph.center_id] && !STATE.selectedNode) {
+    STATE.selectedNode = STATE.simMap[STATE.graph.center_id];
+  }
+  renderEntityList();
+  updateStats();
+  if (STATE.graph.timeline && STATE.graph.timeline.min_ts) {
+    document.getElementById("timeSlider").disabled = false;
+  }
+}
+
+function visibleNodesAndEdges() {
+  const nodes = STATE.simNodes.filter(n => {
+    if (!STATE.providers.has(n.provider || "stix")) return false;
+    const ndoms = (Array.isArray(n.intel_domains) && n.intel_domains.length > 0)
+      ? n.intel_domains
+      : (n.primary_domain ? [n.primary_domain] : ["unclassified"]);
+    return ndoms.some(d => STATE.domains.has(d));
+  });
+  const nIds = new Set(nodes.map(n => n.id));
+  const edges = (STATE.graph.edges || []).filter(e => {
+    if (!nIds.has(e.source) || !nIds.has(e.target)) return false;
+    if (!STATE.tiers.has(e.epistemic_status || "REPORTED")) return false;
+    if (e.temporal_status === "INACTIVE_AT_AS_OF" || e.temporal_status === "FUTURE_AT_AS_OF") return false;
+    if (!STATE.live && STATE.asOf) {
+      const ts = e.last_observed_at || e.first_observed_at;
+      if (ts && ts > STATE.asOf) return false;
+    }
+    return true;
+  });
+  return { nodes, edges };
+}
+
+function updateStats() {
+  const { nodes, edges } = visibleNodesAndEdges();
+  document.getElementById("statsBadge").textContent = `${nodes.length} nodes • ${edges.length} edges`;
+  document.getElementById("entCount").textContent = String(nodes.length);
+}
+
+function renderEntityList() {
+  const el = document.getElementById("entityList");
+  const { nodes } = visibleNodesAndEdges();
+  el.innerHTML = "";
+  nodes.slice(0, 80).forEach(n => {
+    const div = document.createElement("div");
+    div.className = "ent-item" + (STATE.selectedNode && STATE.selectedNode.id === n.id ? " selected" : "");
+    const domTag = n.primary_domain ? `<span class="pill" style="background:#0f172a;border:1px solid var(--border);color:var(--accent);margin-left:4px;">${esc(n.primary_domain)}</span>` : "";
+    div.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:135px;">${esc(n.label)}</span><span>${domTag}<span class="ent-type">${esc(n.entity_type)}</span></span>`;
+    div.onclick = () => { STATE.selectedNode = n; STATE.selectedEdge = null; STATE.activeTab = "inspector"; renderTabs(); renderEntityList(); };
+    div.ondblclick = () => investigateEntity(n.canonical_name);
+    el.appendChild(div);
+  });
+}
+
+function stepPhysics() {
+  if (!STATE.physics) return;
+  const { nodes, edges } = visibleNodesAndEdges();
+  const nLen = nodes.length;
+  for (let i = 0; i < nLen; i++) {
+    for (let j = i + 1; j < nLen; j++) {
+      const a = nodes[i], b = nodes[j];
+      let dx = b.x - a.x, dy = b.y - a.y;
+      let d2 = dx * dx + dy * dy + 1.0;
+      if (d2 > 90000) continue;
+      let force = 2600 / d2;
+      let dist = Math.sqrt(d2);
+      let fx = (dx / dist) * force, fy = (dy / dist) * force;
+      a.vx -= fx; a.vy -= fy;
+      b.vx += fx; b.vy += fy;
+    }
+  }
+  edges.forEach(e => {
+    const s = STATE.simMap[e.source], t = STATE.simMap[e.target];
+    if (!s || !t) return;
+    let dx = t.x - s.x, dy = t.y - s.y;
+    let dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    let diff = (dist - 155) * 0.025;
+    let fx = (dx / dist) * diff, fy = (dy / dist) * diff;
+    s.vx += fx; s.vy += fy;
+    t.vx -= fx; t.vy -= fy;
+  });
+  const canvas = document.getElementById("graphCanvas");
+  const cx = (canvas.width / (window.devicePixelRatio || 1)) / 2;
+  const cy = (canvas.height / (window.devicePixelRatio || 1)) / 2;
+  nodes.forEach(n => {
+    if (n === dragNode) return;
+    n.vx = (n.vx + (cx - n.x) * 0.0025) * 0.84;
+    n.vy = (n.vy + (cy - n.y) * 0.0025) * 0.84;
+    n.x += Math.max(-18, Math.min(18, n.vx));
+    n.y += Math.max(-18, Math.min(18, n.vy));
+  });
+}
+
+function drawGraph() {
+  const canvas = document.getElementById("graphCanvas");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+  }
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  ctx.translate(STATE.camX, STATE.camY);
+  ctx.scale(STATE.zoom, STATE.zoom);
+
+  const { nodes, edges } = visibleNodesAndEdges();
+
+  // Draw edges
+  edges.forEach(e => {
+    const s = STATE.simMap[e.source], t = STATE.simMap[e.target];
+    if (!s || !t) return;
+    const isSel = STATE.selectedEdge && STATE.selectedEdge.id === e.id;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(t.x, t.y);
+    const tier = e.epistemic_status || "REPORTED";
+    if (tier === "UNVERIFIED") ctx.setLineDash([3, 5]);
+    else if (tier === "INFERRED" || tier === "ASSESSED") ctx.setLineDash([7, 4]);
+    ctx.lineWidth = isSel ? 3 : (tier === "CONFIRMED" ? 2.2 : 1.4);
+    ctx.strokeStyle = isSel ? "#38bdf8" : (tier === "CONFIRMED" ? "#34d399" : (tier === "UNVERIFIED" ? "#f87171" : "#475569"));
+    ctx.stroke();
+
+    // Arrowhead
+    const angle = Math.atan2(t.y - s.y, t.x - s.x);
+    const tr = t.is_center ? 19 : 13;
+    const ax = t.x - Math.cos(angle) * tr, ay = t.y - Math.sin(angle) * tr;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax - 7 * Math.cos(angle - 0.4), ay - 7 * Math.sin(angle - 0.4));
+    ctx.lineTo(ax - 7 * Math.cos(angle + 0.4), ay - 7 * Math.sin(angle + 0.4));
+    ctx.closePath();
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fill();
+
+    // Edge Label
+    const mx = (s.x + t.x) / 2, my = (s.y + t.y) / 2;
+    ctx.font = "9px monospace";
+    ctx.fillStyle = isSel ? "#fff" : "#94a3b8";
+    ctx.textAlign = "center";
+    ctx.fillText(e.relationship_type, mx, my - 4);
+    ctx.restore();
+  });
+
+  // Draw nodes
+  nodes.forEach(n => {
+    const isSel = STATE.selectedNode && STATE.selectedNode.id === n.id;
+    const r = n.is_center ? 16 : 11;
+    const col = nodeColor(n);
+    ctx.save();
+    ctx.beginPath();
+    if (n.entity_type && n.entity_type.startsWith("cloud-")) {
+      ctx.roundRect(n.x - r, n.y - r, r * 2, r * 2, 5);
+    } else if (n.entity_type === "threat-actor") {
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3;
+        const px = n.x + r * Math.cos(a), py = n.y + r * Math.sin(a);
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    } else {
+      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+    }
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.lineWidth = isSel ? 3.5 : (n.is_center ? 2.5 : 1.2);
+    ctx.strokeStyle = isSel ? "#ffffff" : "#0b0f17";
+    ctx.stroke();
+
+    ctx.font = (n.is_center ? "bold 11.5px " : "10.5px ") + "sans-serif";
+    ctx.fillStyle = "#e2e8f0";
+    ctx.textAlign = "center";
+    const lbl = n.label.length > 26 ? n.label.slice(0, 24) + ".." : n.label;
+    ctx.fillText(lbl, n.x, n.y + r + 13);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+function loop() {
+  stepPhysics();
+  drawGraph();
+  requestAnimationFrame(loop);
+}
+
+// Mouse interactions on canvas
+let dragNode = null, panning = false, lastMX = 0, lastMY = 0;
+function toWorld(ev) {
+  const rect = document.getElementById("graphCanvas").getBoundingClientRect();
+  return {
+    x: (ev.clientX - rect.left - STATE.camX) / STATE.zoom,
+    y: (ev.clientY - rect.top - STATE.camY) / STATE.zoom
+  };
+}
+const canvasEl = document.getElementById("graphCanvas");
+canvasEl.addEventListener("mousedown", ev => {
+  const pt = toWorld(ev);
+  lastMX = ev.clientX; lastMY = ev.clientY;
+  const { nodes, edges } = visibleNodesAndEdges();
+  const hit = nodes.find(n => Math.hypot(n.x - pt.x, n.y - pt.y) <= 18);
+  if (hit) {
+    dragNode = hit;
+    STATE.selectedNode = hit; STATE.selectedEdge = null;
+    renderTabs(); renderEntityList();
+    return;
+  }
+  // Check edge hit
+  const eHit = edges.find(e => {
+    const s = STATE.simMap[e.source], t = STATE.simMap[e.target];
+    if (!s || !t) return false;
+    const mx = (s.x + t.x) / 2, my = (s.y + t.y) / 2;
+    return Math.hypot(mx - pt.x, my - pt.y) <= 18;
+  });
+  if (eHit) {
+    STATE.selectedEdge = eHit; STATE.selectedNode = null;
+    STATE.activeTab = "inspector"; renderTabs();
+    return;
+  }
+  panning = true;
+});
+window.addEventListener("mousemove", ev => {
+  if (dragNode) {
+    const pt = toWorld(ev);
+    dragNode.x = pt.x; dragNode.y = pt.y;
+    dragNode.vx = 0; dragNode.vy = 0;
+  } else if (panning) {
+    STATE.camX += ev.clientX - lastMX;
+    STATE.camY += ev.clientY - lastMY;
+    lastMX = ev.clientX; lastMY = ev.clientY;
+  }
+});
+window.addEventListener("mouseup", () => { dragNode = null; panning = false; });
+canvasEl.addEventListener("dblclick", ev => {
+  const pt = toWorld(ev);
+  const { nodes } = visibleNodesAndEdges();
+  const hit = nodes.find(n => Math.hypot(n.x - pt.x, n.y - pt.y) <= 18);
+  if (hit) investigateEntity(hit.canonical_name);
+});
+canvasEl.addEventListener("wheel", ev => {
+  ev.preventDefault();
+  const factor = ev.deltaY < 0 ? 1.12 : 0.89;
+  STATE.zoom = Math.max(0.25, Math.min(3.5, STATE.zoom * factor));
+}, { passive: false });
+
+function renderTabs() {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === STATE.activeTab));
+  const body = document.getElementById("tabBody");
+  if (STATE.activeTab === "inspector") renderInspector(body);
+  else if (STATE.activeTab === "dossier") renderDossier(body);
+  else if (STATE.activeTab === "paths") renderPaths(body);
+  else if (STATE.activeTab === "detections") renderDetections(body);
+  else if (STATE.activeTab === "cases") renderCases(body);
+}
+
+function renderInspector(el) {
+  if (STATE.selectedEdge) {
+    const e = STATE.selectedEdge;
+    const sNode = STATE.simMap[e.source], tNode = STATE.simMap[e.target];
+    let evHtml = (e.evidence || []).map(ev => `
+      <div class="card">
+        <div><span class="pill tier-${esc(ev.epistemic_claim)}">${esc(ev.epistemic_claim)}</span><strong>${esc(ev.source_name)}</strong> [${esc(ev.admiralty_rating)}] • Grade ${esc(ev.evidence_grade)}/5</div>
+        <div style="margin-top:6px;color:#cbd5e1;">${esc(ev.snippet)}</div>
+        <div style="margin-top:4px;font-size:11px;color:var(--muted);">Observed: ${esc(ev.observed_at || 'N/A')} | Published: ${esc(ev.published_at || 'N/A')}</div>
+      </div>`).join("");
+    el.innerHTML = `
+      <div class="card">
+        <h4>Relationship Edge</h4>
+        <div class="kv"><span>Source</span><span>${esc(sNode ? sNode.label : e.source)}</span></div>
+        <div class="kv"><span>Type</span><span><strong>${esc(e.relationship_type)}</strong></span></div>
+        <div class="kv"><span>Target</span><span>${esc(tNode ? tNode.label : e.target)}</span></div>
+        <div class="kv"><span>Epistemic Tier</span><span class="pill tier-${esc(e.epistemic_status)}">${esc(e.epistemic_status)}</span></div>
+        <div class="kv"><span>Confidence</span><span>${e.confidence}/100</span></div>
+        <div class="kv"><span>Temporal Status</span><span>${esc(e.temporal_status)}</span></div>
+      </div>
+      <div class="panel-title">Immutable Evidence Ledger</div>
+      ${evHtml || '<div class="card">No evidence records attached.</div>'}`;
+    return;
+  }
+  const n = STATE.selectedNode;
+  if (!n) {
+    el.innerHTML = '<div class="card">Click any node or edge in the canvas to inspect its provenance, 4D confidence, and evidence ledger. Double-click a node to investigate it.</div>';
+    return;
+  }
+  const sb = n.score_breakdown || {};
+  const enrichBtn = (STATE.live && STATE.writable) ? `<button class="primary" data-action="enrich" data-cname="${esc(n.canonical_name)}">Live Passive Enrich</button>` : "";
+  const pinBtn = (STATE.live && STATE.writable) ? `<button data-action="pin-inspector" data-cname="${esc(n.canonical_name)}">Pin to Case</button>` : "";
+  const domPills = (Array.isArray(n.intel_domains) && n.intel_domains.length > 0 ? n.intel_domains : [n.primary_domain || "unclassified"])
+    .map(d => `<span class="pill" style="background:#0f172a;border:1px solid var(--border);color:var(--accent);">${esc(d)}</span>`)
+    .join("");
+  el.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;">
+        <h4 style="color:${nodeColor(n)}">${esc(n.label)}</h4>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
+          <button data-action="investigate" data-cname="${esc(n.canonical_name)}">Investigate</button>
+          ${pinBtn}
+          ${enrichBtn}
+        </div>
+      </div>
+      <div class="kv"><span>Type</span><span>${esc(n.entity_type)} ${n.sub_type ? '('+esc(n.sub_type)+')' : ''}</span></div>
+      <div class="kv"><span>Provider</span><span>${esc((n.provider || 'stix').toUpperCase())}</span></div>
+      <div class="kv"><span>Intel Domains</span><span>${domPills}</span></div>
+      <div class="kv"><span>Source Reliability</span><span>Admiralty ${esc(n.source_reliability)}</span></div>
+      <div class="kv"><span>Composite Confidence</span><span>${n.confidence_score}/100</span></div>
+      <div class="meter"><div style="width:${Math.min(100, n.confidence_score)}%"></div></div>
+      <div class="kv" style="margin-top:6px;"><span>Freshness Decay</span><span>${n.freshness_score}</span></div>
+      <div class="meter"><div style="width:${Math.min(100, n.freshness_score * 100)}%;background:var(--ok);"></div></div>
+      <div class="kv" style="margin-top:6px;"><span>First Seen</span><span>${esc(n.first_seen_at || 'N/A')}</span></div>
+      <div class="kv"><span>Last Seen</span><span>${esc(n.last_seen_at || 'N/A')}</span></div>
+    </div>
+    ${n.description ? `<div class="card"><h4>Description</h4><div>${esc(n.description)}</div></div>` : ''}
+    <div class="card"><h4>Structured Attributes</h4><pre>${esc(JSON.stringify(n.attributes || {}, null, 2))}</pre></div>`;
+}
+
+function renderDossier(el) {
+  const a = STATE.assessment;
+  if (!a) {
+    el.innerHTML = '<div class="card">Run an investigation (search above or double-click any node) to generate the 15-section dossier.</div>';
+    return;
+  }
+  const exec = a["1_executive_summary"] || {};
+  const prof = a["2_entity_profile"] || {};
+  const vf = (exec.verified_facts || []).map(x => `<li>${esc(x)}</li>`).join("");
+  const aa = (exec.analytical_assessments || []).map(x => `<li>${esc(x)}</li>`).join("");
+  const gaps = (a["13_conflicting_or_missing_information"] || []).map(x => `<li>${esc(x)}</li>`).join("");
+  const recs = (a["14_defensive_recommendations"] || []).map(x => `<li>${esc(x)}</li>`).join("");
+  const hunts = (a["15_potential_threat_hunting_hypotheses"] || []).map((h, i) => `
+    <div class="card"><h4>Hypothesis #${i+1}</h4><div>${esc(h.hypothesis)}</div><div style="font-size:11px;color:var(--muted);margin-top:4px;">Sources: ${esc(h.data_sources)}</div></div>`).join("");
+  const aiMeta = a.ai_analyst_metadata || {};
+  const aiBadge = aiMeta.model
+    ? `<div class="badge" style="margin-bottom:6px;">${esc((aiMeta.provider || "llm").toUpperCase())}: ${esc(aiMeta.model)} (${aiMeta.local_private ? "Local Private Ollama" : "External"})</div>`
+    : "";
+  const aiCard = a.ai_analytical_synthesis
+    ? `<div class="card"><h4>AI Analytical Synthesis</h4>${aiBadge}<div style="white-space:pre-wrap;">${esc(a.ai_analytical_synthesis)}</div></div>`
+    : (aiMeta.status === "ERROR" && aiMeta.error
+      ? `<div class="card"><h4>AI Analytical Synthesis Unavailable</h4>${aiBadge}<div style="color:#f59e0b;">${esc(aiMeta.error)}</div></div>`
+      : "");
+  el.innerHTML = `
+    <div class="card"><h4>${esc(prof.canonical_name)} — 15-Section Dossier</h4>${a.historical_mode ? `<div class="badge readonly">AS OF: ${esc(a.as_of_timestamp)}</div>` : ''}</div>
+    <div class="card"><h4>Verified Facts (CONFIRMED / REPORTED)</h4><ul style="padding-left:18px;margin:4px 0;">${vf || '<li>None</li>'}</ul></div>
+    <div class="card"><h4>Analytical Assessments</h4><ul style="padding-left:18px;margin:4px 0;">${aa || '<li>None</li>'}</ul></div>
+    <div class="card"><h4>Conflicting or Missing Information</h4><ul style="padding-left:18px;margin:4px 0;">${gaps || '<li>None detected</li>'}</ul></div>
+    <div class="card"><h4>Defensive Recommendations</h4><ul style="padding-left:18px;margin:4px 0;">${recs}</ul></div>
+    <div class="panel-title">Threat-Hunting Hypotheses</div>${hunts}${aiCard}`;
+}
+
+function renderPaths(el) {
+  const a = STATE.assessment;
+  if (!a) { el.innerHTML = '<div class="card">Select or investigate a cloud principal/resource to inspect AWS, Entra, GCP, and Kubernetes identity attack paths.</div>'; return; }
+  let htmlOut = "";
+  [["aws_identity_attack_paths", "AWS Identity Attack Paths", "var(--aws)"],
+   ["entra_identity_attack_paths", "Entra Identity Attack Paths", "var(--azure)"],
+   ["gcp_identity_attack_paths", "GCP Identity Attack Paths", "var(--gcp)"],
+   ["k8s_attack_paths", "Kubernetes RBAC & Workload Paths", "#8b5cf6"]].forEach(([key, title, col]) => {
+    const ap = a[key];
+    if (ap && ap.paths && ap.paths.length) {
+      htmlOut += `<div class="panel-title" style="color:${col}">${title}</div>`;
+      ap.paths.slice(0, 10).forEach(p => {
+        const startObj = p.starting_principal || p.starting_entity || {};
+        const startName = typeof startObj === "string" ? startObj : (startObj.canonical_name || "?");
+        const segs = (p.segments || []).map(s => {
+          const tgtName = s.target_name || (s.target || {}).canonical_name || "?";
+          return `<div style="margin:4px 0;padding-left:8px;border-left:2px solid ${col}"><strong>${esc(s.relationship_type)}</strong> → ${esc(tgtName)} <span style="color:var(--muted);font-size:11px;">(${esc(s.classification || s.evidence_classification || '')})</span></div>`;
+        }).join("");
+        htmlOut += `<div class="card"><h4>${esc(p.scenario_type)} <span class="pill tier-${esc(p.overall_evidence_classification === 'OBSERVED_ACTIVE_PATH' ? 'CONFIRMED' : 'ASSESSED')}">${esc(p.overall_evidence_classification)}</span></h4><div style="font-size:12px;">Start: <strong>${esc(startName)}</strong></div>${segs}</div>`;
+      });
+    }
+  });
+  if (a.gcp_iam_intelligence && a.gcp_iam_intelligence.has_gcp_iam) {
+    const g = a.gcp_iam_intelligence;
+    htmlOut += `<div class="panel-title" style="color:var(--gcp)">GCP IAM &amp; Impersonation</div><div class="card"><div>Inbound CAN_ASSUME: <strong>${g.total_inbound_impersonations || 0}</strong> | Outbound CAN_ASSUME: <strong>${g.total_outbound_impersonations || 0}</strong></div></div>`;
+  }
+  el.innerHTML = htmlOut || '<div class="card">No cloud identity attack paths linked to this entity.</div>';
+}
+
+function renderDetections(el) {
+  const d = STATE.detections;
+  if (!d || !d.rules) {
+    el.innerHTML = '<div class="card">Investigate an entity to automatically compile Sigma, Sentinel KQL, AWS Athena SQL, GCP Cloud Logging, Splunk SPL, CrowdStrike CQL, Suricata, and YARA detections.</div>';
+    return;
+  }
+  const r = d.rules;
+  let out = "";
+  (r.sigma || []).forEach(s => {
+    out += `<div class="card"><div style="display:flex;justify-content:space-between;"><h4>Sigma YAML: ${esc(s.name)}</h4><button data-action="copy">Copy</button></div><pre>${esc(s.yaml)}</pre></div>`;
+  });
+  [["kql", "Microsoft Sentinel KQL"], ["spl", "Splunk SPL"], ["cql", "CrowdStrike Falcon LogScale (CQL)"], ["athena", "AWS Athena / CloudTrail SQL"], ["gcp", "GCP Cloud Logging Filter"], ["suricata", "Suricata IDS Rule"], ["yara", "YARA Rule"]].forEach(([k, lbl]) => {
+    if (r[k]) out += `<div class="card"><div style="display:flex;justify-content:space-between;"><h4>${lbl}</h4><button data-action="copy">Copy</button></div><pre>${esc(r[k])}</pre></div>`;
+  });
+  el.innerHTML = out;
+}
+
+async function loadCases() {
+  if (!STATE.live) return;
+  try {
+    const resp = await apiFetch("/api/cases");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    STATE.cases = Array.isArray(data.cases) ? data.cases : [];
+    if (STATE.activeCase && STATE.activeCase.id) {
+      const dr = await apiFetch("/api/cases/" + encodeURIComponent(STATE.activeCase.id));
+      if (dr.ok) STATE.activeCase = await dr.json();
+    }
+    if (STATE.activeTab === "cases") renderCases(document.getElementById("tabBody"));
+  } catch (_) {
+    return;
+  }
+}
+
+window.selectCase = async function(caseId) {
+  if (!STATE.live || !caseId) return;
+  const resp = await apiFetch("/api/cases/" + encodeURIComponent(caseId));
+  if (!resp.ok) return;
+  STATE.activeCase = await resp.json();
+  renderCases(document.getElementById("tabBody"));
+};
+
+window.createCaseFromUI = async function() {
+  if (!STATE.live || !STATE.writable) return;
+  const titleEl = document.getElementById("newCaseTitle");
+  const sevEl = document.getElementById("newCaseSeverity");
+  const tlpEl = document.getElementById("newCaseTlp");
+  const title = titleEl ? titleEl.value.trim() : "";
+  if (!title) return;
+  const resp = await apiFetch("/api/cases", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      action: "create",
+      title: title,
+      severity: sevEl ? sevEl.value : "MEDIUM",
+      tlp: tlpEl ? tlpEl.value : "TLP:AMBER"
+    })
+  });
+  if (resp.ok) {
+    const created = await resp.json();
+    STATE.activeCase = created;
+    await loadCases();
+  }
+};
+
+window.updateCaseStatusFromUI = async function(caseId, status) {
+  if (!STATE.live || !STATE.writable || !caseId) return;
+  const resp = await apiFetch("/api/cases", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ action: "status", case_id: caseId, status: status })
+  });
+  if (resp.ok) await loadCases();
+};
+
+window.pinToCaseFromUI = async function(caseId) {
+  if (!STATE.live || !STATE.writable || !caseId) return;
+  const entEl = document.getElementById("pinEntityInput");
+  const noteEl = document.getElementById("pinNoteInput");
+  const entity = entEl ? entEl.value.trim() : "";
+  if (!entity) return;
+  const resp = await apiFetch("/api/cases", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      action: "pin",
+      case_id: caseId,
+      entity: entity,
+      note: noteEl ? noteEl.value.trim() : ""
+    })
+  });
+  if (resp.ok) {
+    STATE.pendingPinEntity = "";
+    await loadCases();
+  }
+};
+
+window.addCaseNoteFromUI = async function(caseId) {
+  if (!STATE.live || !STATE.writable || !caseId) return;
+  const noteEl = document.getElementById("caseNoteInput");
+  const content = noteEl ? noteEl.value.trim() : "";
+  if (!content) return;
+  const resp = await apiFetch("/api/cases", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ action: "note", case_id: caseId, content: content })
+  });
+  if (resp.ok) await loadCases();
+};
+
+window.pinEntityFromInspector = async function(cname) {
+  if (!STATE.live || !STATE.writable || !cname) return;
+  STATE.pendingPinEntity = cname;
+  if (STATE.activeCase && STATE.activeCase.id) {
+    await apiFetch("/api/cases", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        action: "pin",
+        case_id: STATE.activeCase.id,
+        entity: cname,
+        note: "Pinned from Graph Inspector"
+      })
+    });
+    STATE.pendingPinEntity = "";
+  }
+  STATE.activeTab = "cases";
+  await loadCases();
+  renderTabs();
+};
+
+function renderCases(el) {
+  if (!STATE.live) {
+    el.innerHTML = '<div class="card">Investigation Case Notebook requires the live Horus-Intel workspace server (`horus-intel serve` / `ui --writable`).</div>';
+    return;
+  }
+  const createForm = STATE.writable ? `
+    <div class="card">
+      <h4>New Investigation Case</h4>
+      <input id="newCaseTitle" type="text" placeholder="Case title (e.g. Q4 Edge Intrusion)" style="width:100%;margin-bottom:6px;" />
+      <div style="display:flex;gap:6px;">
+        <select id="newCaseSeverity" style="flex:1;">
+          <option value="CRITICAL">CRITICAL</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM" selected>MEDIUM</option>
+          <option value="LOW">LOW</option>
+        </select>
+        <select id="newCaseTlp" style="flex:1;">
+          <option value="TLP:CLEAR">TLP:CLEAR</option>
+          <option value="TLP:GREEN">TLP:GREEN</option>
+          <option value="TLP:AMBER" selected>TLP:AMBER</option>
+          <option value="TLP:AMBER+STRICT">TLP:AMBER+STRICT</option>
+          <option value="TLP:RED">TLP:RED</option>
+        </select>
+        <button class="primary" data-action="create-case">Create</button>
+      </div>
+    </div>` : '<div class="card" style="color:var(--warn);">Server is read-only; viewing existing cases only.</div>';
+
+  const listHtml = (STATE.cases || []).map(c => {
+    const isSel = STATE.activeCase && STATE.activeCase.id === c.id;
+    return `<div class="ent-item" style="border-color:${isSel ? 'var(--accent)' : 'var(--border)'};" data-action="select-case" data-cid="${esc(c.id)}">
+      <div><strong>${esc(c.title)}</strong><div style="font-size:10px;color:var(--muted);">${esc(c.id)} • ${esc(c.tlp)}</div></div>
+      <span class="pill tier-${c.status === 'CLOSED' ? 'CONFIRMED' : (c.severity === 'CRITICAL' ? 'UNVERIFIED' : 'REPORTED')}">${esc(c.status)}</span>
+    </div>`;
+  }).join("");
+
+  let detailHtml = "";
+  const ac = STATE.activeCase;
+  if (ac) {
+    const stOpts = ["OPEN", "IN_PROGRESS", "CONTAINED", "CLOSED"]
+      .map(s => `<option value="${s}" ${ac.status === s ? "selected" : ""}>${s}</option>`)
+      .join("");
+    const itemsHtml = (ac.items || []).map(it => `
+      <div style="padding:5px 0;border-bottom:1px solid var(--border);font-size:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <a href="#" style="color:var(--accent);text-decoration:none;font-weight:600;" data-action="investigate" data-cname="${esc(it.entity_name)}">${esc(it.entity_name)}</a>
+          <span style="font-size:10px;color:var(--muted);">${esc(it.entity_type || "observable")}</span>
+        </div>
+        ${it.note ? `<div style="font-size:11px;color:var(--muted);">${esc(it.note)}</div>` : ""}
+      </div>`).join("");
+    const notesHtml = (ac.notes || []).map(n => `
+      <div style="padding:5px 0;border-bottom:1px solid var(--border);font-size:12px;">
+        <div style="font-size:10px;color:var(--muted);">[${esc(n.created_at)}] ${esc(n.author)}</div>
+        <div>${esc(n.content)}</div>
+      </div>`).join("");
+    const pinCtrl = STATE.writable ? `
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
+        <input id="pinEntityInput" type="text" value="${esc(STATE.pendingPinEntity || "")}" placeholder="Entity, CVE, IP, or IOC to pin" />
+        <div style="display:flex;gap:5px;">
+          <input id="pinNoteInput" type="text" placeholder="Pin rationale" style="flex:1;" />
+          <button data-action="pin-case" data-cid="${esc(ac.id)}">Pin</button>
+        </div>
+      </div>` : "";
+    const noteCtrl = STATE.writable ? `
+      <div style="margin-top:8px;display:flex;gap:5px;">
+        <input id="caseNoteInput" type="text" placeholder="Append analyst note..." style="flex:1;" />
+        <button class="primary" data-action="add-note" data-cid="${esc(ac.id)}">Add Note</button>
+      </div>` : "";
+    detailHtml = `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h4>${esc(ac.title)}</h4>
+          ${STATE.writable ? `<select data-action="status-case" data-cid="${esc(ac.id)}">${stOpts}</select>` : `<span class="badge">${esc(ac.status)}</span>`}
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${esc(ac.id)} • ${esc(ac.severity)} • ${esc(ac.tlp)}</div>
+        <div class="panel-title">Pinned Observables (${(ac.items || []).length})</div>
+        ${itemsHtml || '<div style="font-size:12px;color:var(--muted);">No pinned entities yet.</div>'}
+        ${pinCtrl}
+        <div class="panel-title" style="margin-top:10px;">Timeline Notes (${(ac.notes || []).length})</div>
+        ${notesHtml || '<div style="font-size:12px;color:var(--muted);">No notes yet.</div>'}
+        ${noteCtrl}
+      </div>`;
+  }
+
+  el.innerHTML = `${createForm}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <h4 style="margin:0;">Persisted Cases (${(STATE.cases || []).length})</h4>
+        <button data-action="refresh-cases">Refresh</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">${listHtml || '<div style="font-size:12px;color:var(--muted);">No cases created yet.</div>'}</div>
+    </div>
+    ${detailHtml}`;
+}
+
+window.copyText = function(btn) {
+  const pre = btn.closest(".card").querySelector("pre");
+  if (pre && navigator.clipboard) {
+    navigator.clipboard.writeText(pre.textContent);
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = "Copy", 1200);
+  }
+};
+
+async function investigateEntity(query) {
+  if (!query) return;
+  document.getElementById("searchInput").value = query;
+  if (!STATE.live) {
+    const match = STATE.simNodes.find(n => n.canonical_name.toLowerCase() === query.toLowerCase() || n.label.toLowerCase() === query.toLowerCase());
+    if (match) { STATE.selectedNode = match; renderTabs(); renderEntityList(); }
+    return;
+  }
+  const qs = new URLSearchParams({ q: query });
+  if (STATE.asOf) qs.set("as_of", STATE.asOf);
+  const resp = await apiFetch("/api/investigate?" + qs.toString());
+  if (!resp.ok) return;
+  const data = await resp.json();
+  if (data.graph) { STATE.graph = data.graph; STATE.selectedNode = null; initSimulation(); }
+  STATE.assessment = data.assessment || null;
+  STATE.detections = data.detections || null;
+  STATE.activeTab = "dossier";
+  renderTabs();
+}
+
+window.enrichCurrent = async function(cname) {
+  if (!STATE.live || !STATE.writable) return;
+  const resp = await apiFetch("/api/enrich", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ target: cname }) });
+  if (resp.ok) { await investigateEntity(cname); }
+};
+
+let _searchTimer = null;
+function hideSearchDropdown() {
+  const dd = document.getElementById("searchResults");
+  if (dd) dd.style.display = "none";
+}
+
+async function runLiveSearchDropdown(q) {
+  const dd = document.getElementById("searchResults");
+  if (!dd || !STATE.live || q.length < 2) { hideSearchDropdown(); return; }
+  try {
+    const resp = await apiFetch("/api/search?q=" + encodeURIComponent(q) + "&limit=10");
+    if (!resp.ok) { hideSearchDropdown(); return; }
+    const data = await resp.json();
+    const hits = Array.isArray(data.results) ? data.results : [];
+    const modeTag = String(data.search_mode || "fts5").toUpperCase();
+    if (!hits.length) {
+      dd.innerHTML = '<div class="search-hit" style="color:var(--muted);">No matching entities</div>';
+      dd.style.display = "block";
+      return;
+    }
+    dd.innerHTML = hits.map(r => `
+      <div class="search-hit" data-cname="${esc(r.canonical_name)}">
+        <div>
+          <strong>${esc(r.canonical_name)}</strong>
+          <div style="font-size:10px;color:var(--muted);">${esc(r.entity_type || "")}${r.description ? " — " + esc(String(r.description).slice(0, 64)) : ""}</div>
+        </div>
+        <span class="badge">${esc(modeTag)} • ${Math.round(Number(r.confidence_score || 0))}%</span>
+      </div>`).join("");
+    dd.querySelectorAll(".search-hit[data-cname]").forEach(el => {
+      el.onclick = () => {
+        const cname = el.dataset.cname;
+        hideSearchDropdown();
+        investigateEntity(cname);
+      };
+    });
+    dd.style.display = "block";
+  } catch (_) {
+    hideSearchDropdown();
+  }
+}
+
+document.getElementById("btnInvestigate").onclick = () => {
+  hideSearchDropdown();
+  investigateEntity(document.getElementById("searchInput").value.trim());
+};
+document.getElementById("searchInput").addEventListener("input", e => {
+  const q = e.target.value.trim();
+  if (_searchTimer) clearTimeout(_searchTimer);
+  if (!STATE.live || q.length < 2) { hideSearchDropdown(); return; }
+  _searchTimer = setTimeout(() => runLiveSearchDropdown(q), 180);
+});
+document.getElementById("searchInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") { hideSearchDropdown(); investigateEntity(e.target.value.trim()); }
+  else if (e.key === "Escape") hideSearchDropdown();
+});
+document.addEventListener("click", e => {
+  const wrap = document.querySelector(".search-box");
+  if (wrap && !wrap.contains(e.target)) hideSearchDropdown();
+});
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  STATE.activeTab = t.dataset.tab;
+  if (STATE.activeTab === "cases") loadCases();
+  renderTabs();
+});
+document.querySelectorAll("#domainFilters .chip").forEach(c => c.onclick = () => {
+  const d = c.dataset.domain;
+  if (STATE.domains.has(d)) STATE.domains.delete(d); else STATE.domains.add(d);
+  c.classList.toggle("active", STATE.domains.has(d));
+  updateStats(); renderEntityList();
+});
+document.querySelectorAll("#providerFilters .chip").forEach(c => c.onclick = () => {
+  const p = c.dataset.prov;
+  if (STATE.providers.has(p)) STATE.providers.delete(p); else STATE.providers.add(p);
+  c.classList.toggle("active", STATE.providers.has(p));
+  updateStats(); renderEntityList();
+});
+document.querySelectorAll("#tierFilters .chip").forEach(c => c.onclick = () => {
+  const t = c.dataset.tier;
+  if (STATE.tiers.has(t)) STATE.tiers.delete(t); else STATE.tiers.add(t);
+  c.classList.toggle("active", STATE.tiers.has(t));
+  updateStats();
+});
+
+document.getElementById("timeSlider").addEventListener("input", async e => {
+  const pct = Number(e.target.value);
+  const tl = STATE.graph.timeline || {};
+  if (pct >= 100 || !tl.min_ts || !tl.max_ts) {
+    STATE.asOf = null;
+    document.getElementById("asOfLabel").textContent = "LIVE (All Active)";
+  } else {
+    const t0 = Date.parse(tl.min_ts), t1 = Date.parse(tl.max_ts);
+    if (!isNaN(t0) && !isNaN(t1)) {
+      const cur = new Date(t0 + ((t1 - t0) * pct / 100));
+      STATE.asOf = cur.toISOString().slice(0, 19) + "Z";
+      document.getElementById("asOfLabel").textContent = STATE.asOf;
+    }
+  }
+  if (STATE.live && STATE.asOf) {
+    const q = document.getElementById("searchInput").value.trim();
+    const qs = new URLSearchParams({ as_of: STATE.asOf });
+    if (q) qs.set("q", q);
+    const resp = await apiFetch("/api/graph?" + qs.toString());
+    if (resp.ok) { STATE.graph = await resp.json(); initSimulation(); }
+  } else {
+    updateStats();
+  }
+});
+
+document.getElementById("btnResetTime").onclick = () => {
+  document.getElementById("timeSlider").value = 100;
+  STATE.asOf = null;
+  document.getElementById("asOfLabel").textContent = "LIVE (All Active)";
+  if (STATE.live) investigateEntity(document.getElementById("searchInput").value.trim());
+  else updateStats();
+};
+
+document.getElementById("btnZoomIn").onclick = () => STATE.zoom = Math.min(3.5, STATE.zoom * 1.2);
+document.getElementById("btnZoomOut").onclick = () => STATE.zoom = Math.max(0.25, STATE.zoom / 1.2);
+document.getElementById("btnResetView").onclick = () => { STATE.camX = 0; STATE.camY = 0; STATE.zoom = 1; };
+document.getElementById("btnTogglePhysics").onclick = e => {
+  STATE.physics = !STATE.physics;
+  e.target.textContent = STATE.physics ? "Pause Layout" : "Resume Layout";
+};
+document.getElementById("btnExportPng").onclick = () => {
+  const link = document.createElement("a");
+  link.download = "horus_intel_graph.png";
+  link.href = canvasEl.toDataURL("image/png");
+  link.click();
+};
+
+// Auth modal handlers
+document.getElementById("btnAuthModal").onclick = () => {
+  const st = document.getElementById("authStatus");
+  if (st) st.textContent = "";
+  document.getElementById("authModal").style.display = "flex";
+};
+document.getElementById("btnCloseAuth").onclick = () => document.getElementById("authModal").style.display = "none";
+document.getElementById("btnClearAuth").onclick = () => {
+  try { window.sessionStorage.removeItem("horus_api_token"); } catch (_) {}
+  document.getElementById("authTokenInput").value = "";
+  const st = document.getElementById("authStatus");
+  if (st) { st.style.color = "var(--muted)"; st.textContent = "Token cleared from sessionStorage."; }
+};
+document.getElementById("btnSaveAuth").onclick = async () => {
+  const tok = document.getElementById("authTokenInput").value.trim();
+  try {
+    if (tok) window.sessionStorage.setItem("horus_api_token", tok);
+    else window.sessionStorage.removeItem("horus_api_token");
+  } catch (_) {}
+  document.getElementById("authModal").style.display = "none";
+  if (STATE.live && tok) {
+    STATE.authRequired = false;
+    const gResp = await apiFetch("/api/graph");
+    if (gResp.ok) {
+      STATE.graph = await gResp.json();
+      initSimulation();
+      renderTabs();
+    }
+  }
+};
+
+document.getElementById("tabBody").addEventListener("click", e => {
+  const actEl = e.target.closest("[data-action]");
+  if (!actEl) return;
+  const act = actEl.dataset.action;
+  if (actEl.tagName === "A") e.preventDefault();
+  if (act === "investigate") investigateEntity(actEl.dataset.cname);
+  else if (act === "enrich") window.enrichCurrent(actEl.dataset.cname);
+  else if (act === "pin-inspector") window.pinEntityFromInspector(actEl.dataset.cname);
+  else if (act === "copy") window.copyText(actEl);
+  else if (act === "create-case") window.createCaseFromUI();
+  else if (act === "select-case") window.selectCase(actEl.dataset.cid);
+  else if (act === "pin-case") window.pinToCaseFromUI(actEl.dataset.cid);
+  else if (act === "add-note") window.addCaseNoteFromUI(actEl.dataset.cid);
+  else if (act === "refresh-cases") loadCases();
+});
+
+document.getElementById("tabBody").addEventListener("change", e => {
+  const actEl = e.target.closest("[data-action='status-case']");
+  if (actEl) window.updateCaseStatusFromUI(actEl.dataset.cid, actEl.value);
+});
+
+// Ingest modal handlers
+document.getElementById("btnIngestModal").onclick = () => document.getElementById("ingestModal").style.display = "flex";
+document.getElementById("btnCloseIngest").onclick = () => document.getElementById("ingestModal").style.display = "none";
+document.getElementById("btnSubmitIngest").onclick = async () => {
+  const raw = document.getElementById("ingestTextarea").value;
+  const scope = document.getElementById("ingestScope").value.trim();
+  const st = document.getElementById("ingestStatus");
+  try {
+    const payload = JSON.parse(raw);
+    const resp = await apiFetch("/api/ingest", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ payload, scope: scope || null })
+    });
+    const res = await resp.json();
+    if (resp.ok) {
+      st.style.color = "var(--ok)";
+      st.textContent = `Ingested [${res.detected_format}]: ${res.entities_upserted} entities, ${res.relationships_synced} relationships.`;
+      const gResp = await apiFetch("/api/graph");
+      if (gResp.ok) { STATE.graph = await gResp.json(); initSimulation(); }
+    } else {
+      st.style.color = "var(--bad)";
+      st.textContent = res.error || "Ingestion failed.";
+    }
+  } catch (err) {
+    st.style.color = "var(--bad)";
+    st.textContent = "Invalid JSON: " + err.message;
+  }
+};
+
+initHeader();
+initSimulation();
+renderTabs();
+if (STATE.live && STATE.authRequired) {
+  let savedTok = "";
+  try { savedTok = window.sessionStorage ? (window.sessionStorage.getItem("horus_api_token") || "") : ""; } catch (_) {}
+  if (savedTok) {
+    apiFetch("/api/graph").then(async r => {
+      if (r.ok) {
+        STATE.authRequired = false;
+        STATE.graph = await r.json();
+        initSimulation();
+        renderTabs();
+      }
+    });
+  } else {
+    const am = document.getElementById("authModal");
+    if (am) am.style.display = "flex";
+  }
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

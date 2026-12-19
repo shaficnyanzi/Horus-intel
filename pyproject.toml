@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "horus-intel"
+version = "1.0.0"
+description = "Horus-Intel: Multi-Domain Cyber Threat Intelligence, Attack-Path Correlation, SBOM Supply-Chain & SOC Workbench"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31.0",
+    "feedparser>=6.0.11",
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+cloud = [
+    "boto3>=1.34.0",
+    "azure-identity>=1.16.0",
+    "google-cloud-asset>=3.26.0",
+    "kubernetes>=30.1.0",
+]
+detections = [
+    "pysigma>=0.11.0",
+    "yara-python>=4.5.0",
+]
+dev = [
+    "ruff>=0.6.0",
+    "mypy>=1.11.0",
+    "pip-audit>=2.7.3",
+]
+
+[project.scripts]
+horus-intel = "horus_intel:main"
+cloud-sentinel = "cloud_sentinel:main"
+
+[tool.setuptools]
+py-modules = ["horus_intel", "cloud_sentinel"]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["cti*"]
+
+[tool.setuptools.package-data]
+cti = ["templates/*.html"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E9", "F", "B", "W6"]
+
+[tool.mypy]
+python_version = "3.10"
+follow_imports = "silent"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true

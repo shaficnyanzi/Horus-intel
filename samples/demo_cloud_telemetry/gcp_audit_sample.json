@@ -1,0 +1,38 @@
+{
+  "entries": [
+    {
+      "logName": "projects/demo-sec-proj/logs/cloudaudit.googleapis.com%2Fdata_access",
+      "insertId": "demo-gcp-0001",
+      "timestamp": "2026-11-30T14:30:00Z",
+      "resource": {
+        "type": "service_account",
+        "labels": {
+          "project_id": "demo-sec-proj"
+        }
+      },
+      "protoPayload": {
+        "@type": "type.googleapis.com/google.cloud.audit.AuditLog",
+        "serviceName": "iamcredentials.googleapis.com",
+        "methodName": "google.iam.credentials.v1.IAMCredentials.GenerateAccessToken",
+        "resourceName": "projects/-/serviceAccounts/deploy-sa@demo-sec-proj.iam.gserviceaccount.com",
+        "authenticationInfo": {
+          "principalEmail": "alex.ops@demo-corp.example",
+          "serviceAccountDelegationInfo": [
+            {
+              "firstPartyPrincipal": {
+                "principalEmail": "broker-sa@demo-sec-proj.iam.gserviceaccount.com"
+              }
+            }
+          ]
+        },
+        "requestMetadata": {
+          "callerIp": "198.51.100.77",
+          "callerSuppliedUserAgent": "gcloud/455.0.0"
+        },
+        "status": {
+          "code": 0
+        }
+      }
+    }
+  ]
+}

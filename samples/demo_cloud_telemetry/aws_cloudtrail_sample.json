@@ -1,0 +1,47 @@
+{
+  "Records": [
+    {
+      "eventVersion": "1.08",
+      "eventID": "demo-ct-0001",
+      "eventTime": "2026-11-30T14:15:00Z",
+      "eventSource": "sts.amazonaws.com",
+      "eventName": "AssumeRole",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "198.51.100.77",
+      "userAgent": "aws-cli/2.15.0 Python/3.12",
+      "userIdentity": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::111122223333:user/ci-deployer",
+        "accountId": "111122223333",
+        "userName": "ci-deployer"
+      },
+      "requestParameters": {
+        "roleArn": "arn:aws:iam::111122223333:role/ProdSecurityAdmin",
+        "roleSessionName": "demo-ops-session"
+      },
+      "responseElements": {
+        "assumedRoleUser": {
+          "arn": "arn:aws:sts::111122223333:assumed-role/ProdSecurityAdmin/demo-ops-session"
+        }
+      }
+    },
+    {
+      "eventVersion": "1.08",
+      "eventID": "demo-ct-0002",
+      "eventTime": "2026-11-30T14:18:00Z",
+      "eventSource": "secretsmanager.amazonaws.com",
+      "eventName": "GetSecretValue",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "198.51.100.77",
+      "userAgent": "aws-cli/2.15.0 Python/3.12",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::111122223333:assumed-role/ProdSecurityAdmin/demo-ops-session",
+        "accountId": "111122223333"
+      },
+      "requestParameters": {
+        "secretId": "arn:aws:secretsmanager:us-east-1:111122223333:secret:prod/db-creds"
+      }
+    }
+  ]
+}

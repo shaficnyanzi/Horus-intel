@@ -1,0 +1,72 @@
+services:
+  horus-intel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: horus-intel-ui
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      OLLAMA_HOST: "http://ollama:11434"
+      HORUS_API_TOKEN: "${HORUS_API_TOKEN:-}"
+      HORUS_ALLOWED_HOSTS: "${HORUS_ALLOWED_HOSTS:-}"
+      HORUS_TRUST_PROXY_AUTH: "${HORUS_TRUST_PROXY_AUTH:-0}"
+      HORUS_RATE_LIMIT_RPM: "${HORUS_RATE_LIMIT_RPM:-120}"
+      HORUS_SEED_ON_EMPTY: "${HORUS_SEED_ON_EMPTY:-1}"
+    volumes:
+      - horus_data:/data
+      - horus_reports:/reports
+      - horus_backups:/backups
+    restart: unless-stopped
+
+  horus-daemon:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: horus-intel-daemon
+    profiles: ["daemon"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command:
+      [
+        "daemon",
+        "--db", "/data/threat_intel.db",
+        "--backup-dir", "/backups",
+        "--max-backups", "7",
+        "--interval-minutes", "60",
+        "--max-cycles", "0"
+      ]
+    environment:
+      HORUS_ALERT_URL: "${HORUS_ALERT_URL:-}"
+      HORUS_ALERT_TOKEN: "${HORUS_ALERT_TOKEN:-}"
+      HORUS_ALERT_SECRET: "${HORUS_ALERT_SECRET:-}"
+    volumes:
+      - horus_data:/data
+      - horus_backups:/backups
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: horus-ollama
+    profiles: ["ai"]
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  horus_data:
+  horus_reports:
+  horus_backups:
+  ollama_models:

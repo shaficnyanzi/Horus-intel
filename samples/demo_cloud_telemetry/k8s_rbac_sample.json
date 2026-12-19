@@ -1,0 +1,72 @@
+{
+  "kind": "List",
+  "items": [
+    {
+      "kind": "ServiceAccount",
+      "metadata": {
+        "name": "payments-sa",
+        "namespace": "prod",
+        "annotations": {
+          "eks.amazonaws.com/role-arn": "arn:aws:iam::111122223333:role/ProdSecurityAdmin"
+        }
+      }
+    },
+    {
+      "kind": "ClusterRole",
+      "metadata": {
+        "name": "demo-secret-exec-role"
+      },
+      "rules": [
+        {
+          "apiGroups": [""],
+          "resources": ["secrets", "pods/exec"],
+          "verbs": ["get", "list", "create"]
+        }
+      ]
+    },
+    {
+      "kind": "ClusterRoleBinding",
+      "metadata": {
+        "name": "demo-bind-payments-exec"
+      },
+      "roleRef": {
+        "kind": "ClusterRole",
+        "name": "demo-secret-exec-role"
+      },
+      "subjects": [
+        {
+          "kind": "ServiceAccount",
+          "name": "payments-sa",
+          "namespace": "prod"
+        }
+      ]
+    },
+    {
+      "kind": "Pod",
+      "metadata": {
+        "name": "api-gw-0",
+        "namespace": "prod"
+      },
+      "spec": {
+        "serviceAccountName": "payments-sa",
+        "hostPID": true,
+        "containers": [
+          {
+            "name": "app",
+            "securityContext": {
+              "privileged": true
+            }
+          }
+        ],
+        "volumes": [
+          {
+            "name": "dockersock",
+            "hostPath": {
+              "path": "/var/run/docker.sock"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
